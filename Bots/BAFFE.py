@@ -21,11 +21,13 @@ def chess_bot(player_sequence, board, time_budget, **kwargs):
         for y in range(board.shape[1]):
             if board[x,y] == "p"+color:
                 move_pawn(color,board,x,y)
+            if board[x,y] == "k"+color:
+                move_king(color,board,x,y)
                 
     
     move = moves.pop(np.random.randint(len(moves)))
     print(moves)
-    
+
     moves.clear()
     return move
 
@@ -36,6 +38,40 @@ def move_pawn(color, board,x,y):
         moves.append(((x,y), (x+1,y+1)))
     elif board[x+1,y] == '':
         moves.append(((x,y), (x+1,y)))
+
+
+def move_king(color, board, x, y):
+
+    a = x-1
+    b = x+1
+    c = y+1
+    d = y-1
+
+    if 0 <= a < 8 and 0 <= d < 8 and (board[a, d] == '' or board[a, d][1] != color):
+        moves.append(((x, y), (a, d)))
+
+    if 0 <= x < 8 and 0 <= d < 8 and (board[x, d] == '' or board[x, d][1] != color):
+        moves.append(((x, y), (x, d)))
+
+    if 0 <= b < 8 and 0 <= d < 8 and (board[b, d] == '' or board[b, d][1] != color):
+        moves.append(((x, y), (b, d)))
+
+    if 0 <= a < 8 and 0 <= y < 8 and (board[a, y] == '' or board[a, y][1] != color):
+        moves.append(((x, y), (a, y)))
+
+    if 0 <= b < 8 and 0 <= y < 8 and (board[b, y] == '' or board[b, y][1] != color):
+        moves.append(((x, y), (b, y)))
+
+    if 0 <= a < 8 and 0 <= c < 8 and (board[a, c] == '' or board[a, c][1] != color):
+        moves.append(((x, y), (a, c)))
+
+    if 0 <= x < 8 and 0 <= c < 8 and (board[x, c] == '' or board[x, c][1] != color):
+        moves.append(((x, y), (x, c)))
+
+    if 0 <= b < 8 and 0 <= c < 8 and (board[b, c] == '' or board[b, c][1] != color):
+        moves.append(((x, y), (b, c)))
+
+
 
 
 #   Example how to register the function
