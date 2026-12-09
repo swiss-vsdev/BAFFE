@@ -25,6 +25,8 @@ def chess_bot(player_sequence, board, time_budget, **kwargs):
                 move_king(color,board,x,y)
             if board[x,y] == "n"+color:
                 move_knight(color,board,x,y)
+            if board[x,y] == "b"+color:
+                move_bishop(color,board,x,y)
                 
     
     move = moves.pop(np.random.randint(len(moves)))
@@ -107,6 +109,47 @@ def move_knight(color, board, x, y):
 
     if 0 <= f < 8 and 0 <= d < 8 and (board[f, d] == '' or board[f, d][1] != color):
         moves.append(((x, y), (f, d)))
+
+def move_bishop(color, board, x, y):
+    #right_up
+    brk = False
+    for i in range(1,7):
+        x_cand = x-i
+        y_cand = y-i
+        if not brk and 0 <= x_cand < 8 and 0 <= y_cand < 8 and (board[x_cand, y_cand] == '' or board[x_cand, y_cand][1] != color):
+            moves.append(((x,y),(x_cand,y_cand)))
+        else:
+            brk = True
+
+    #right_down
+    brk = False
+    for i in range(1,7):
+        x_cand = x+i
+        y_cand = y-i
+        if not brk and 0 <= x_cand < 8 and 0 <= y_cand < 8 and (board[x_cand, y_cand] == '' or board[x_cand, y_cand][1] != color):
+            moves.append(((x,y),(x_cand,y_cand)))
+        else:
+            brk = True
+    
+    #left_up
+    brk = False
+    for i in range(1,7):
+        x_cand = x-i
+        y_cand = y+i
+        if not brk and 0 <= x_cand < 8 and 0 <= y_cand < 8 and (board[x_cand, y_cand] == '' or board[x_cand, y_cand][1] != color):
+            moves.append(((x,y),(x_cand,y_cand)))
+        else:
+            brk = True
+
+    #left_down
+    brk = False
+    for i in range(1,7):
+        x_cand = x+i
+        y_cand = y+i
+        if not brk and 0 <= x_cand < 8 and 0 <= y_cand < 8 and (board[x_cand, y_cand] == '' or board[x_cand, y_cand][1] != color):
+            moves.append(((x,y),(x_cand,y_cand)))
+        else:
+            brk = True
 
 
 #   Example how to register the function
