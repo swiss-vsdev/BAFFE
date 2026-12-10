@@ -21,7 +21,7 @@ def chess_bot(player_sequence, board, time_budget, **kwargs):
     possible_moves = get_possible_moves(color, board)
 
     print(possible_moves)
-    move = possible_moves.pop(np.random.randint(len(possible_moves)))
+    move = possible_moves.pop(np.random.randint(len(possible_moves)))[:2]
     print(((time.time()-startTime)*1000))
 
     return move
@@ -48,14 +48,21 @@ def move_pawn(color, board,x,y):
     moves = []
 
     if y > 0 and board[x+1,y-1] != '' and board[x+1,y-1][-1] != color:
-        moves.append(((x,y), (x+1,y-1)))
+        score = 0
+        if(board[x+1,y-1][-1] != color):
+            score = get_score_from_coord(board[x+1,y-1])
+        moves.append(((x,y), (x+1,y-1), score))
+
     if y < board.shape[1] - 1 and board[x+1,y+1] != '' and board[x+1,y+1][1] != color:
-        moves.append(((x,y), (x+1,y+1)))
+        score = 0
+        if(board[x+1,y+1][-1] != color):
+            score = get_score_from_coord(board[x+1,y+1])
+        moves.append(((x,y), (x+1,y+1), score))
+
     elif board[x+1,y] == '':
-        moves.append(((x,y), (x+1,y)))
+        moves.append(((x,y), (x+1,y), 0))
 
     return moves
-
 
 def move_king(color, board, x, y):
     moves = []
@@ -66,31 +73,54 @@ def move_king(color, board, x, y):
     d = y - 1
 
     if 0 <= a < 8 and 0 <= d < 8 and (board[a, d] == '' or board[a, d][1] != color):
-        moves.append(((x, y), (a, d)))
+        score = 0
+        if(board[a, d] != '' and board[a, d][1] != color):
+           score = get_score_from_coord(board[a,d])
+        moves.append(((x, y), (a, d), score))
 
     if 0 <= x < 8 and 0 <= d < 8 and (board[x, d] == '' or board[x, d][1] != color):
-        moves.append(((x, y), (x, d)))
+        score = 0
+        if(board[x, d] != '' and board[x, d][1] != color):
+            score = get_score_from_coord(board[x,d])
+        moves.append(((x, y), (x, d), score))
 
     if 0 <= b < 8 and 0 <= d < 8 and (board[b, d] == '' or board[b, d][1] != color):
-        moves.append(((x, y), (b, d)))
+        score = 0
+        if(board[b, d] != '' and board[b, d][1] != color):
+            score = get_score_from_coord(board[b,d])
+        moves.append(((x, y), (b, d), score))
 
     if 0 <= a < 8 and 0 <= y < 8 and (board[a, y] == '' or board[a, y][1] != color):
-        moves.append(((x, y), (a, y)))
+        score = 0
+        if(board[a, y] != '' and board[a, y][1] != color):
+            score = get_score_from_coord(board[a,y])
+        moves.append(((x, y), (a, y), score))
 
     if 0 <= b < 8 and 0 <= y < 8 and (board[b, y] == '' or board[b, y][1] != color):
-        moves.append(((x, y), (b, y)))
+        score = 0
+        if(board[b, y] != '' and board[b, y][1] != color):
+            score = get_score_from_coord(board[b,y])
+        moves.append(((x, y), (b, y), score))
 
     if 0 <= a < 8 and 0 <= c < 8 and (board[a, c] == '' or board[a, c][1] != color):
-        moves.append(((x, y), (a, c)))
+        score = 0
+        if(board[a, c] != '' and board[a, c][1] != color):
+            score = get_score_from_coord(board[a,c])
+        moves.append(((x, y), (a, c), score))
 
     if 0 <= x < 8 and 0 <= c < 8 and (board[x, c] == '' or board[x, c][1] != color):
-        moves.append(((x, y), (x, c)))
+        score = 0
+        if(board[x, c] != '' and board[x, c][1] != color):
+            score = get_score_from_coord(board[x,c])
+        moves.append(((x, y), (x, c), score))
 
     if 0 <= b < 8 and 0 <= c < 8 and (board[b, c] == '' or board[b, c][1] != color):
-        moves.append(((x, y), (b, c)))
+        score = 0
+        if(board[b, c] != '' and board[b, c][1] != color):
+            score = get_score_from_coord(board[b,c])
+        moves.append(((x, y), (b, c), score))
 
     return moves
-
 
 def move_knight(color, board, x, y):
     moves = []
@@ -106,28 +136,52 @@ def move_knight(color, board, x, y):
     h = y - 2
 
     if 0 <= a < 8 and 0 <= g < 8 and (board[a, g] == '' or board[a, g][1] != color):
-        moves.append(((x, y), (a, g)))
+        score = 0
+        if(board[a, g] != '' and board[a, g][1] != color):
+            score = get_score_from_coord(board[a,g])
+        moves.append(((x, y), (a, g), score))
 
     if 0 <= a < 8 and 0 <= h < 8 and (board[a, h] == '' or board[a, h][1] != color):
-        moves.append(((x, y), (a, h)))
+        score = 0
+        if(board[a, h] != '' and board[a, h][1] != color):
+            score = get_score_from_coord(board[a,h])
+        moves.append(((x, y), (a, h), score))
 
     if 0 <= b < 8 and 0 <= g < 8 and (board[b, g] == '' or board[b, g][1] != color):
-        moves.append(((x, y), (b, g)))
+        score = 0
+        if(board[b, g] != '' and board[b, g][1] != color):
+            score = get_score_from_coord(board[b,g])
+        moves.append(((x, y), (b, g), score))
 
     if 0 <= b < 8 and 0 <= h < 8 and (board[b, h] == '' or board[b, h][1] != color):
-        moves.append(((x, y), (b, h)))
+        score = 0
+        if(board[b, h] != '' and board[b, h][1] != color):
+            score = get_score_from_coord(board[b,h])
+        moves.append(((x, y), (b, h), score))
 
     if 0 <= e < 8 and 0 <= c < 8 and (board[e, c] == '' or board[e, c][1] != color):
-        moves.append(((x, y), (e, c)))
+        score = 0
+        if(board[e, c] != '' and board[e, c][1] != color):
+            score = get_score_from_coord(board[e,c])
+        moves.append(((x, y), (e, c), score))
 
     if 0 <= e < 8 and 0 <= d < 8 and (board[e, d] == '' or board[e, d][1] != color):
-        moves.append(((x, y), (e, d)))
+        score = 0
+        if(board[e, d] != '' and board[e, d][1] != color):
+            score = get_score_from_coord(board[e,d])
+        moves.append(((x, y), (e, d), score))
 
     if 0 <= f < 8 and 0 <= c < 8 and (board[f, c] == '' or board[f, c][1] != color):
-        moves.append(((x, y), (f, c)))
+        score = 0
+        if(board[f, c] != '' and board[f, c][1] != color):
+            score = get_score_from_coord(board[f,c])
+        moves.append(((x, y), (f, c), score))
 
     if 0 <= f < 8 and 0 <= d < 8 and (board[f, d] == '' or board[f, d][1] != color):
-        moves.append(((x, y), (f, d)))
+        score = 0
+        if(board[f, d] != '' and board[f, d][1] != color):
+            score = get_score_from_coord(board[f,d])
+        moves.append(((x, y), (f, d), score))
 
     return moves
 
@@ -139,9 +193,12 @@ def move_bishop(color, board, x, y):
         x_cand = x-i
         y_cand = y-i
         if 0 <= x_cand < 8 and 0 <= y_cand < 8 and (board[x_cand, y_cand] == '' or board[x_cand, y_cand][1] != color):
-            moves.append(((x,y),(x_cand,y_cand)))
             if (board[x_cand, y_cand] != '' and board[x_cand, y_cand][1] != color):
+                score = get_score_from_coord(board[x_cand,y_cand])
+                moves.append(((x,y),(x_cand,y_cand),score))
                 break
+            else:
+                moves.append(((x,y),(x_cand,y_cand),0))
         else:
             break
 
@@ -150,9 +207,12 @@ def move_bishop(color, board, x, y):
         x_cand = x+i
         y_cand = y-i
         if 0 <= x_cand < 8 and 0 <= y_cand < 8 and (board[x_cand, y_cand] == '' or board[x_cand, y_cand][1] != color):
-            moves.append(((x,y),(x_cand,y_cand)))
             if (board[x_cand, y_cand] != '' and board[x_cand, y_cand][1] != color):
+                score = get_score_from_coord(board[x_cand,y_cand])
+                moves.append(((x,y),(x_cand,y_cand),score))
                 break
+            else:
+                moves.append(((x,y),(x_cand,y_cand),0))
         else:
             break
     
@@ -161,9 +221,12 @@ def move_bishop(color, board, x, y):
         x_cand = x-i
         y_cand = y+i
         if 0 <= x_cand < 8 and 0 <= y_cand < 8 and (board[x_cand, y_cand] == '' or board[x_cand, y_cand][1] != color):
-            moves.append(((x,y),(x_cand,y_cand)))
             if (board[x_cand, y_cand] != '' and board[x_cand, y_cand][1] != color):
+                score = get_score_from_coord(board[x_cand,y_cand])
+                moves.append(((x,y),(x_cand,y_cand),score))
                 break
+            else:
+                moves.append(((x,y),(x_cand,y_cand),0))
         else:
             break
     #left_down
@@ -171,14 +234,16 @@ def move_bishop(color, board, x, y):
         x_cand = x+i
         y_cand = y+i
         if 0 <= x_cand < 8 and 0 <= y_cand < 8 and (board[x_cand, y_cand] == '' or board[x_cand, y_cand][1] != color):
-            moves.append(((x,y),(x_cand,y_cand)))
             if (board[x_cand, y_cand] != '' and board[x_cand, y_cand][1] != color):
+                score = get_score_from_coord(board[x_cand,y_cand])
+                moves.append(((x,y),(x_cand,y_cand),score))
                 break
+            else:
+                moves.append(((x,y),(x_cand,y_cand),0))
         else:
             break
     
     return moves
-
 
 def move_rook(color, board, x, y):
     moves = []
@@ -203,13 +268,13 @@ def move_rook(color, board, x, y):
         if up == False:
             #no one 
             if board[x+case,y] == '':
-                moves.append(((x,y), (x+case,y)))
+                moves.append(((x,y), (x+case,y), 0))
 
             #if case is occupied
             else:
                 #opponent
                 if board[x+case,y][1] != color:
-                    moves.append(((x,y), (x+case,y)))
+                    moves.append(((x,y), (x+case,y), get_score_from_coord(board[x+case,y])))
                 up = True
 
         #down
@@ -220,13 +285,13 @@ def move_rook(color, board, x, y):
         if down == False:
             #no one 
             if board[x-case,y] == '':
-                moves.append(((x,y), (x-case,y)))
+                moves.append(((x,y), (x-case,y), 0))
 
             #if case is occupied
             else:
                 #opponent
                 if board[x-case,y][1] != color:
-                    moves.append(((x,y), (x-case,y)))
+                    moves.append(((x,y), (x-case,y), get_score_from_coord(board[x-case,y])))
                 down = True
 
         #left
@@ -237,13 +302,13 @@ def move_rook(color, board, x, y):
         if left == False:
             #no one 
             if board[x,y-case] == '':
-                moves.append(((x,y), (x,y-case)))
+                moves.append(((x,y), (x,y-case), 0))
 
             #if case is occupied
             else:
                 #opponent
                 if board[x,y-case][1] != color:
-                    moves.append(((x,y), (x,y-case)))
+                    moves.append(((x,y), (x,y-case), get_score_from_coord(board[x,y-case])))
                 left = True
 
         #right
@@ -254,13 +319,13 @@ def move_rook(color, board, x, y):
         if right == False:
             #no one 
             if board[x,y+case] == '':
-                moves.append(((x,y), (x,y+case)))
+                moves.append(((x,y), (x,y+case), 0))
 
             #if case is occupied
             else:
                 #opponent
                 if board[x,y+case][1] != color:
-                    moves.append(((x,y), (x,y+case)))
+                    moves.append(((x,y), (x,y+case), get_score_from_coord(board[x,y+case])))
                 right = True
 
     return moves
@@ -270,6 +335,16 @@ def move_queen(color, board, x, y):
     moves += move_bishop(color, board, x, y)
     moves += move_rook(color, board, x, y)
     return moves
+
+def get_score_from_coord(case_string):
+    if (case_string == "") : return 0
+    match case_string[0]:
+        case "p": return 100
+        case "n": return 300
+        case "b": return 300
+        case "r": return 500
+        case "q": return 900
+        case "k": return 99999
 
 #   Example how to register the function
 register_chess_bot("BAFFE", chess_bot)
