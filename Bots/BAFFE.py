@@ -161,7 +161,90 @@ def move_bishop(color, board, x, y):
             break
 
 def move_rook(color, board, x, y):
-    pass
+    #check vertical up
+    up = False
+    down = False
+    left = False
+    right = False
+
+    length = board.shape[0]-1
+
+    for case in range(1,length):
+        #if end have been reached in every direction
+        if up and down and left and right:
+            break
+        
+        #up
+        #if out of bounds
+        if x + case > length:
+            up = True
+        #if in bounds
+        if up == False:
+            #no one 
+            if board[x+case,y] == '':
+                moves.append(((x,y), (x+case,y)))
+
+            #if case is occupied
+            else:
+                #opponent
+                if board[x+case,y][1] != color:
+                    moves.append(((x,y), (x+case,y)))
+                up = True
+
+        #down
+        #if out of bounds
+        if x - case < 0:
+            down = True
+        #if in bounds
+        if down == False:
+            #no one 
+            if board[x-case,y] == '':
+                moves.append(((x,y), (x-case,y)))
+
+            #if case is occupied
+            else:
+                #opponent
+                if board[x-case,y][1] != color:
+                    moves.append(((x,y), (x-case,y)))
+                down = True
+
+        #left
+        #if out of bounds
+        if y - case < 0:
+            left = True
+        #if in bounds
+        if left == False:
+            #no one 
+            if board[x,y-case] == '':
+                moves.append(((x,y), (x,y-case)))
+
+            #if case is occupied
+            else:
+                #opponent
+                if board[x,y-case][1] != color:
+                    moves.append(((x,y), (x,y-case)))
+                left = True
+
+        #right
+        #if out of bounds
+        if y + case < length:
+            right = True
+        #if in bounds
+        if right == False:
+            #no one 
+            if board[x,y+case] == '':
+                moves.append(((x,y), (x,y+case)))
+
+            #if case is occupied
+            else:
+                #opponent
+                if board[x,y+case][1] != color:
+                    moves.append(((x,y), (x,y+case)))
+                right = True
+
+
+
+
 
 def move_queen(color, board, x, y):
     move_bishop(color, board, x, y)
