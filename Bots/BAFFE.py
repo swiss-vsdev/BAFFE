@@ -10,21 +10,26 @@
 #   Be careful with modules to import from the root (don't forget the Bots.)
 from Bots.ChessBotList import register_chess_bot
 import numpy as np
+import random
 import time
 
 #   Simply move the pawns forward and tries to capture as soon as possible
 def chess_bot(player_sequence, board, time_budget, **kwargs):
     startTime = time.time()
-    move = (0,0), (0,0)
     color = player_sequence[1]
+    
+    choosen_move = get_best_move(get_possible_moves(color, board))
 
-    possible_moves = get_possible_moves(color, board)
+    print((time.time() - startTime) * 1000)
+    return choosen_move
 
-    print(possible_moves)
-    move = possible_moves.pop(np.random.randint(len(possible_moves)))[:2]
-    print(((time.time()-startTime)*1000))
+def get_best_move(possible_moves):
+    if len(possible_moves) == 0:
+        return (0, 0), (0, 0)
 
-    return move
+    max_value = max(move[2] for move in possible_moves)
+    candidates = [move for move in possible_moves if move[2] == max_value]
+    return random.choice(candidates)[:2]
 
 def get_possible_moves(color, board):
     moves = []
