@@ -160,6 +160,7 @@ def move_bishop(color, board, x, y):
         else:
             break
 
+
 def move_rook(color, board, x, y):
     #check vertical up
     up = False
@@ -227,7 +228,7 @@ def move_rook(color, board, x, y):
 
         #right
         #if out of bounds
-        if y + case < length:
+        if y + case > length:
             right = True
         #if in bounds
         if right == False:
@@ -241,9 +242,6 @@ def move_rook(color, board, x, y):
                 if board[x,y+case][1] != color:
                     moves.append(((x,y), (x,y+case)))
                 right = True
-
-
-
 
 
 def move_queen(color, board, x, y):
