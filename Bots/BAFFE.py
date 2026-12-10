@@ -21,7 +21,7 @@ def chess_bot(player_sequence, board, time_budget, **kwargs):
     possible_moves = get_possible_moves(color, board)
 
     print(possible_moves)
-    move = possible_moves.pop(np.random.randint(len(moves)))
+    move = possible_moves.pop(np.random.randint(len(possible_moves)))
     print(((time.time()-startTime)*1000))
 
     return move
