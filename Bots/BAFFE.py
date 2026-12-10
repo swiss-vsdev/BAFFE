@@ -12,36 +12,41 @@ from Bots.ChessBotList import register_chess_bot
 import numpy as np
 import time
 
-moves = []
 #   Simply move the pawns forward and tries to capture as soon as possible
 def chess_bot(player_sequence, board, time_budget, **kwargs):
     startTime = time.time()
-    moves.clear()
     move = (0,0), (0,0)
     color = player_sequence[1]
 
-    for x in range(board.shape[0]):
-        for y in range(board.shape[1]):
-            if board[x,y] == "p"+color:
-                move_pawn(color,board,x,y)
-            if board[x,y] == "k"+color:
-                move_king(color,board,x,y)
-            if board[x,y] == "n"+color:
-                move_knight(color,board,x,y)
-            if board[x,y] == "b"+color:
-                move_bishop(color,board,x,y)
-            if board[x,y] == "q"+color:
-                move_queen(color,board,x,y)
-            if board[x,y] == "r"+color:
-                move_rook(color,board,x,y)
-                
-    #print(moves)
-    move = moves.pop(np.random.randint(len(moves)))
+    possible_moves = get_possible_moves(color, board)
+
+    print(possible_moves)
+    move = possible_moves.pop(np.random.randint(len(moves)))
     print(((time.time()-startTime)*1000))
 
     return move
 
+def get_possible_moves(color, board):
+    moves = []
+    for x in range(board.shape[0]):
+        for y in range(board.shape[1]):
+            if board[x,y] == "p"+color:
+                moves += move_pawn(color,board,x,y)
+            if board[x,y] == "k"+color:
+                moves += move_king(color,board,x,y)
+            if board[x,y] == "n"+color:
+                moves += move_knight(color,board,x,y)
+            if board[x,y] == "b"+color:
+                moves += move_bishop(color,board,x,y)
+            if board[x,y] == "q"+color:
+                moves += move_queen(color,board,x,y)
+            if board[x,y] == "r"+color:
+                moves += move_rook(color,board,x,y)
+    return moves
+
 def move_pawn(color, board,x,y):
+    moves = []
+
     if y > 0 and board[x+1,y-1] != '' and board[x+1,y-1][-1] != color:
         moves.append(((x,y), (x+1,y-1)))
     if y < board.shape[1] - 1 and board[x+1,y+1] != '' and board[x+1,y+1][1] != color:
@@ -49,8 +54,12 @@ def move_pawn(color, board,x,y):
     elif board[x+1,y] == '':
         moves.append(((x,y), (x+1,y)))
 
+    return moves
+
 
 def move_king(color, board, x, y):
+    moves = []
+    
     a = x - 1
     b = x + 1
     c = y + 1
@@ -80,8 +89,12 @@ def move_king(color, board, x, y):
     if 0 <= b < 8 and 0 <= c < 8 and (board[b, c] == '' or board[b, c][1] != color):
         moves.append(((x, y), (b, c)))
 
+    return moves
+
 
 def move_knight(color, board, x, y):
+    moves = []
+
     a = x - 1
     b = x + 1
     c = y + 1
@@ -116,7 +129,11 @@ def move_knight(color, board, x, y):
     if 0 <= f < 8 and 0 <= d < 8 and (board[f, d] == '' or board[f, d][1] != color):
         moves.append(((x, y), (f, d)))
 
+    return moves
+
 def move_bishop(color, board, x, y):
+    moves = []
+
     #right_up
     for i in range(1,8):
         x_cand = x-i
@@ -159,16 +176,19 @@ def move_bishop(color, board, x, y):
                 break
         else:
             break
+    
+    return moves
 
 
 def move_rook(color, board, x, y):
+    moves = []
     #check vertical up
     up = False
     down = False
     left = False
     right = False
 
-    length = board.shape[0]-1
+    length = board.shape[0] - 1
 
     for case in range(1,length):
         #if end have been reached in every direction
@@ -243,10 +263,13 @@ def move_rook(color, board, x, y):
                     moves.append(((x,y), (x,y+case)))
                 right = True
 
+    return moves
 
 def move_queen(color, board, x, y):
-    move_bishop(color, board, x, y)
-    move_rook(color, board, x, y)
+    moves = []
+    moves += move_bishop(color, board, x, y)
+    moves += move_rook(color, board, x, y)
+    return moves
 
 #   Example how to register the function
 register_chess_bot("BAFFE", chess_bot)
