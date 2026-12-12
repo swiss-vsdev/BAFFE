@@ -18,26 +18,47 @@ def chess_bot(player_sequence, board, time_budget, **kwargs):
     startTime = time.time()
     color = player_sequence[1]
     
-    choosen_move = get_best_move(get_possible_moves(color, board))
+    choosen_move = get_best_move(get_possible_moves(color, board),board,color)
     get_new_board(board,choosen_move)
     
     print((time.time() - startTime) * 1000)
     return choosen_move
+    
+def what_will_the_opponnent_do(possible_moves, board, color):
+    risky_op_moves = []
+    opponent_color = ''
+    if (color == 'b'): 
+      opponent_color = 'w'
+    else: 
+      opponent_color = 'b'
+    for move in possible_moves:
+      m = move[:2]
+      op_board = rotate_board(get_new_board(board,m))
+      
+      op_moves = get_possible_moves(opponent_color,op_board)
+      for op_move in op_moves:
+        if (op_move[2] > 0): risky_op_moves.append(op_move)
+      
+    print(risky_op_moves)
+    return risky_op_moves
+  
     
 def get_new_board(old_board, move):
     out = old_board.copy()
     piece = out[move[0]]
     out[move[0]] = ''
     out[move[1]] = piece
-    out
+    return out
     
 def rotate_board(old_board):
     out = old_board.copy()
     return out[::-1, ::-1]
     
-def get_best_move(possible_moves):
+def get_best_move(possible_moves,board,color):
     if len(possible_moves) == 0:
         return (0, 0), (0, 0)
+        
+    what_will_the_opponnent_do(possible_moves,board,color)
 
     max_value = max(move[2] for move in possible_moves)
     candidates = [move for move in possible_moves if move[2] == max_value]
