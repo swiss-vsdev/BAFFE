@@ -26,7 +26,9 @@ def chess_bot(player_sequence, board, time_budget, **kwargs):
     
 def what_will_the_opponnent_do(possible_moves, board, color):
     risky_op_moves = []
+    safe_op_moves = []
     opponent_color = ''
+    
     if (color == 'b'): 
       opponent_color = 'w'
     else: 
@@ -37,11 +39,12 @@ def what_will_the_opponnent_do(possible_moves, board, color):
       
       op_moves = get_possible_moves(opponent_color,op_board)
       for op_move in op_moves:
-        if (op_move[2] > 0): risky_op_moves.append(op_move)
+        if (op_move[2] > 0):
+          risky_op_moves.append(op_move)
+        else : 
+          safe_op_moves.append(op_move)
       
-    print(risky_op_moves)
-    return risky_op_moves
-  
+    return risky_op_moves,safe_op_moves
     
 def get_new_board(old_board, move):
     out = old_board.copy()
