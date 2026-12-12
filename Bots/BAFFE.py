@@ -31,6 +31,10 @@ def get_new_board(old_board, move):
     out[move[1]] = piece
     out
     
+def rotate_board(old_board):
+    out = old_board.copy()
+    return out[::-1, ::-1]
+    
 def get_best_move(possible_moves):
     if len(possible_moves) == 0:
         return (0, 0), (0, 0)
