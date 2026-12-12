@@ -16,3 +16,6 @@ dev = [
 
 [tool.pyright]
 typeCheckingMode = "off"
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.11"

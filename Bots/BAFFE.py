@@ -19,10 +19,18 @@ def chess_bot(player_sequence, board, time_budget, **kwargs):
     color = player_sequence[1]
     
     choosen_move = get_best_move(get_possible_moves(color, board))
-
+    get_new_board(board,choosen_move)
+    
     print((time.time() - startTime) * 1000)
     return choosen_move
-
+    
+def get_new_board(old_board, move):
+    out = old_board.copy()
+    piece = out[move[0]]
+    out[move[0]] = ''
+    out[move[1]] = piece
+    out
+    
 def get_best_move(possible_moves):
     if len(possible_moves) == 0:
         return (0, 0), (0, 0)
