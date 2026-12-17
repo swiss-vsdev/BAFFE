@@ -13,7 +13,7 @@ import numpy as np
 import random
 import time
 
-#   Simply move the pawns forward and tries to capture as soon as possible
+dfs_depth_count = 2
 def chess_bot(player_sequence, board, time_budget, **kwargs):
     startTime = time.time()
     color = player_sequence[1]
@@ -22,23 +22,20 @@ def chess_bot(player_sequence, board, time_budget, **kwargs):
     
 
 def get_best_move(possible_moves,board,color):
+    calculated_moves = []
 
     #for each possible moves (level 0)
+    color = 'b' if color == 'w' else 'w'
     for move in possible_moves:
         score = move[2]
         thisBoard = rotate_board(get_new_board(board,move))
-        color = 'b' if color == 'w' else 'w'
         next_layer_moves = get_possible_moves(color, thisBoard)
-        score += dfs_search(2, next_layer_moves, thisBoard, color, score, True)
+        score += dfs_search(dfs_depth_count, next_layer_moves, thisBoard, color, False)
         print(score)
-        move = (move[0],move[1],score)
+        calculated_moves.append((move[0],move[1],score))
 
-    currentMove = ((0, 0), (0, 0), 0)
-    for move in possible_moves:
-        if move[2] >= currentMove[2]:
-            currentMove = move
+    currentMove = max(calculated_moves, key=lambda m: m[2])
 
-    print(currentMove)
     return currentMove[:2]
 
 '''
@@ -48,7 +45,8 @@ def get_best_move(possible_moves,board,color):
     return random.choice(candidates)[:2]
 '''
 
-def dfs_search(layers, moves, board, color, score, isEnnemy):
+def dfs_search(layers, moves, board, color, isEnnemy):
+    score = 0
     #if has reached end of layers
     if layers == 0:
         return score
@@ -64,11 +62,11 @@ def dfs_search(layers, moves, board, color, score, isEnnemy):
         else:
             score += move[2]
         #get the new board for this move
-        board = rotate_board(get_new_board(board,move))
+        thisBoard = rotate_board(get_new_board(board,move))
         #get all possible next moves
-        next_layer_moves = get_possible_moves(color, board)
+        next_layer_moves = get_possible_moves(color, thisBoard)
         #search the next layer and add the score
-        score += dfs_search(layers-1, next_layer_moves, board, color, score, isEnnemy)
+        score += dfs_search(layers-1, next_layer_moves, thisBoard, color, isEnnemy)
 
     return score
 
