@@ -17,12 +17,62 @@ import time
 def chess_bot(player_sequence, board, time_budget, **kwargs):
     startTime = time.time()
     color = player_sequence[1]
+
+    return get_best_move(get_possible_moves(color, board),board,color)
     
-    choosen_move = get_best_move(get_possible_moves(color, board),board,color)
-    get_new_board(board,choosen_move)
+
+def get_best_move(possible_moves,board,color):
+
+    #for each possible moves (level 0)
+    for move in possible_moves:
+        score = move[2]
+        thisBoard = rotate_board(get_new_board(board,move))
+        color = 'b' if color == 'w' else 'w'
+        next_layer_moves = get_possible_moves(color, thisBoard)
+        score += dfs_search(2, next_layer_moves, thisBoard, color, score, True)
+        print(score)
+        move = (move[0],move[1],score)
+
+    currentMove = ((0, 0), (0, 0), 0)
+    for move in possible_moves:
+        if move[2] >= currentMove[2]:
+            currentMove = move
+
+    print(currentMove)
+    return currentMove[:2]
+
+'''
+    what_will_the_opponnent_do(possible_moves,board,color)
+    max_value = max(move[2] for move in possible_moves)
+    candidates = [move for move in possible_moves if move[2] == max_value]
+    return random.choice(candidates)[:2]
+'''
+
+def dfs_search(layers, moves, board, color, score, isEnnemy):
+    #if has reached end of layers
+    if layers == 0:
+        return score
     
-    print((time.time() - startTime) * 1000)
-    return choosen_move
+    isEnnemy = not isEnnemy
+    #switch the colors
+    color = 'b' if color == 'w' else 'w'
+
+    #calculate the next layer and recursively search
+    for move in moves:
+        if isEnnemy:
+            score -= move[2]
+        else:
+            score += move[2]
+        #get the new board for this move
+        board = rotate_board(get_new_board(board,move))
+        #get all possible next moves
+        next_layer_moves = get_possible_moves(color, board)
+        #search the next layer and add the score
+        score += dfs_search(layers-1, next_layer_moves, board, color, score, isEnnemy)
+
+    return score
+
+
     
 def what_will_the_opponnent_do(possible_moves, board, color):
     risky_op_moves = []
@@ -57,15 +107,7 @@ def rotate_board(old_board):
     out = old_board.copy()
     return out[::-1, ::-1]
     
-def get_best_move(possible_moves,board,color):
-    if len(possible_moves) == 0:
-        return (0, 0), (0, 0)
-        
-    what_will_the_opponnent_do(possible_moves,board,color)
 
-    max_value = max(move[2] for move in possible_moves)
-    candidates = [move for move in possible_moves if move[2] == max_value]
-    return random.choice(candidates)[:2]
 
 def get_possible_moves(color, board):
     moves = []
@@ -87,7 +129,10 @@ def get_possible_moves(color, board):
 
 def move_pawn(color, board,x,y):
     moves = []
-
+    
+    if x + 1 >= board.shape[0]:
+        return moves
+    
     if y > 0 and board[x+1,y-1] != '' and board[x+1,y-1][-1] != color:
         score = 0
         if(board[x+1,y-1][-1] != color):
