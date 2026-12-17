@@ -21,7 +21,7 @@ def chess_bot(player_sequence, board, time_budget, **kwargs):
     choosen_move = get_best_move(get_possible_moves(color, board),board,color)
     get_new_board(board,choosen_move)
     
-    print((time.time() - startTime) * 1000)
+    duration = (time.time() - startTime) * 1000
     return choosen_move
     
 def what_will_the_opponnent_do(possible_moves, board, color):
