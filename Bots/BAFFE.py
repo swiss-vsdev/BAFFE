@@ -23,19 +23,22 @@ def chess_bot(player_sequence, board, time_budget, **kwargs):
 
 def get_best_move(possible_moves,board,color):
     calculated_moves = []
-
     #for each possible moves (level 0)
     color = 'b' if color == 'w' else 'w'
     for move in possible_moves:
-        score = move[2]
+        min,Kmax = (move[2],0)
         thisBoard = rotate_board(get_new_board(board,move))
         next_layer_moves = get_possible_moves(color, thisBoard)
-        score += dfs_search(dfs_depth_count, next_layer_moves, thisBoard, color, False)
-        print(score)
-        calculated_moves.append((move[0],move[1],score))
 
-    currentMove = max(calculated_moves, key=lambda m: m[2])
+        r1,r2 = dfs_search(dfs_depth_count, next_layer_moves, thisBoard, color, False)
+        min,Kmax = r1+min,r2+Kmax
+        
+        calculated_moves.append((move[0],move[1], min, Kmax))
+        print(calculated_moves)
 
+    currentMove = max(calculated_moves, key=lambda m: m[3])
+
+    currentMove = currentMove[:3]
     return currentMove[:2]
 
 '''
@@ -46,10 +49,10 @@ def get_best_move(possible_moves,board,color):
 '''
 
 def dfs_search(layers, moves, board, color, isEnnemy):
-    score = 0
+    min,max = (0,0)
     #if has reached end of layers
     if layers == 0:
-        return score
+        return min,max
     
     isEnnemy = not isEnnemy
     #switch the colors
@@ -58,17 +61,18 @@ def dfs_search(layers, moves, board, color, isEnnemy):
     #calculate the next layer and recursively search
     for move in moves:
         if isEnnemy:
-            score -= move[2]
+            min += move[2]
         else:
-            score += move[2]
+            max += move[2]
         #get the new board for this move
         thisBoard = rotate_board(get_new_board(board,move))
         #get all possible next moves
         next_layer_moves = get_possible_moves(color, thisBoard)
         #search the next layer and add the score
-        score += dfs_search(layers-1, next_layer_moves, thisBoard, color, isEnnemy)
+        r1,r2 = dfs_search(layers-1, next_layer_moves, thisBoard, color, isEnnemy)
+        min,max = r1+min,r2+max
 
-    return score
+    return min,max
 
 
     
